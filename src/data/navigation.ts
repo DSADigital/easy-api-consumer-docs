@@ -1,3 +1,4 @@
+import { PACKAGE_VERSION } from "@/lib/constants";
 import type { NavSection, SearchEntry } from "@/types/docs";
 
 export const navigation: NavSection[] = [
@@ -62,7 +63,7 @@ export const navigation: NavSection[] = [
   {
     label: "Projeto",
     items: [
-      { kind: "link", title: "Versão 1.4.2", href: "/changelog" },
+      { kind: "link", title: `Versão ${PACKAGE_VERSION}`, href: "/changelog" },
       { kind: "link", title: "Licença e créditos", href: "/credits" },
     ],
   },
@@ -104,7 +105,7 @@ export const pageTitles: Record<string, string> = {
   "/api-reference": "API Reference",
   "/errors": "Erros",
   "/examples": "Exemplos",
-  "/changelog": "Versão 1.4.2",
+  "/changelog": `Versão ${PACKAGE_VERSION}`,
   "/credits": "Licença e créditos",
 };
 
@@ -119,7 +120,7 @@ export const searchIndex: SearchEntry[] = [
     title: "Instalação",
     href: "/installation",
     section: "Começando",
-    keywords: "npm install yarn pnpm bun 1.4.2",
+    keywords: "npm install yarn pnpm bun 1.4.1",
   },
   {
     title: "Início rápido",
@@ -200,10 +201,10 @@ export const searchIndex: SearchEntry[] = [
     keywords: "authApi login register logout cache credentials interceptors refreshToken ITokenStorage params",
   },
   {
-    title: "Versão 1.4.2",
+    title: `Versão ${PACKAGE_VERSION}`,
     href: "/changelog",
     section: "Projeto",
-    keywords: "changelog 1.4.0 1.4.1 1.4.2 interceptors refresh token opt-in nodejs esm",
+    keywords: "changelog 1.4.x interceptors refresh token opt-in nodejs esm",
   },
   {
     title: "Licença e créditos",

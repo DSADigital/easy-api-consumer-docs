@@ -3,7 +3,7 @@ import { FeatureCard } from "@/components/molecules/FeatureCard";
 import { ExternalLink } from "@/components/atoms/ExternalLink";
 import { InlineCode } from "@/components/atoms/InlineCode";
 import { HeadingAnchor } from "@/components/atoms/HeadingAnchor";
-import { AUTHOR_URL, NPM_URL } from "@/lib/constants";
+import { AUTHOR_URL, NPM_URL, PACKAGE_VERSION } from "@/lib/constants";
 
 export function IntroductionPage() {
   return (
@@ -66,7 +66,7 @@ export function IntroductionPage() {
         <FeatureCard title="Cache" href="/cache">
           Respostas JSON no sessionStorage, com validade e invalidação em mutações.
         </FeatureCard>
-        <FeatureCard title="Versão 1.4.2" href="/changelog">
+        <FeatureCard title={`Versão ${PACKAGE_VERSION}`} href="/changelog">
           Interceptors, refresh token automático, headers opt-in e compatibilidade Node.js.
         </FeatureCard>
         <FeatureCard title="API Reference" href="/api-reference">
