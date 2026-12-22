@@ -45,6 +45,11 @@ export function CachePage() {
         <OptionRow name="maxCacheAge" type="number" defaultValue="15000">
           Tempo de vida em milissegundos. O padrão é 15 segundos.
         </OptionRow>
+        <OptionRow name="invalidateCacheOnMutation" type="boolean" defaultValue="true">
+          Invalida automaticamente entradas de cache relacionadas após{" "}
+          <InlineCode>POST</InlineCode>, <InlineCode>PUT</InlineCode>,{" "}
+          <InlineCode>PATCH</InlineCode> ou <InlineCode>DELETE</InlineCode>.
+        </OptionRow>
       </div>
 
       <HeadingAnchor id="uso">Uso</HeadingAnchor>
@@ -72,20 +77,29 @@ const categories = await api.get("/categories", {
         script da origem lê o <InlineCode>sessionStorage</InlineCode>.
       </Callout>
 
-      <HeadingAnchor id="limpeza">Limpeza</HeadingAnchor>
+      <HeadingAnchor id="limpeza">Limpeza e invalidação</HeadingAnchor>
       <p>
-        Para invalidar tudo que a biblioteca gravou, use a instância ou o export
-        avulso:
+        Desde a 1.4.0, operações de escrita (<InlineCode>POST</InlineCode>,{" "}
+        <InlineCode>PUT</InlineCode>, <InlineCode>PATCH</InlineCode> e{" "}
+        <InlineCode>DELETE</InlineCode>) invalidam automaticamente entradas de
+        cache relacionadas — por exemplo, um <InlineCode>POST /users</InlineCode>{" "}
+        limpa o cache de <InlineCode>/users</InlineCode>. Você também pode invalidar
+        manualmente ou limpar tudo:
       </p>
       <CodeBlock
-        code={`easyApi.cache.clearAll();
+        code={`easyApi.cache.invalidateRelated("https://api.exemplo.com/users");
+easyApi.cache.clearAll();
 
-import { clearAllCacheEntries } from "easy-api-consumer";
+import {
+  clearAllCacheEntries,
+  invalidateRelatedCache,
+} from "easy-api-consumer";
 clearAllCacheEntries();`}
       />
       <p>
         A limpeza não mexe em outras chaves do <InlineCode>sessionStorage</InlineCode>{" "}
-        da aplicação.
+        da aplicação, e em ambientes sem <InlineCode>sessionStorage</InlineCode>{" "}
+        (Node.js/SSR) as funções são no-op seguras.
       </p>
     </DocArticle>
   );

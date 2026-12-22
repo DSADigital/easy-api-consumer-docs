@@ -18,29 +18,30 @@ export function IntroductionPage() {
     >
       <p>
         O <InlineCode>easy-api-consumer</InlineCode> é uma biblioteca Node.js / browser
-        para requests HTTP, gestão de token Bearer, headers de dispositivo, cache
-        opcional no <InlineCode>sessionStorage</InlineCode> e uma API tipada que você
-        organiza por domínio — login, perfil, recursos — sem duplicar{" "}
+        para requests HTTP, interceptors, refresh token automático, gestão de token Bearer,
+        headers de dispositivo, cache opcional no <InlineCode>sessionStorage</InlineCode>{" "}
+        e uma API tipada que você organiza por domínio — login, perfil, recursos — sem duplicar{" "}
         <InlineCode>fetch</InlineCode>.
       </p>
 
       <HeadingAnchor id="o-que-voce-vai-aprender">O que você vai aprender</HeadingAnchor>
       <ul className="list-disc space-y-2 pl-5">
-        <li>Como instalar e inicializar o cliente com um <InlineCode>baseURL</InlineCode>;</li>
-        <li>Como agrupar endpoints em objetos reutilizáveis;</li>
-        <li>Como ligar e desligar autenticação por request;</li>
-        <li>Como enviar tipo de dispositivo e IP nos headers;</li>
-        <li>Como cachear respostas JSON na aba e quando não fazer isso;</li>
+        <li>Como instalar e inicializar o cliente com <InlineCode>baseURL</InlineCode> e <InlineCode>auth</InlineCode>;</li>
+        <li>Como agrupar endpoints em objetos reutilizáveis com query <InlineCode>params</InlineCode>;</li>
+        <li>Como registrar interceptors de <InlineCode>request</InlineCode>, <InlineCode>response</InlineCode> e <InlineCode>error</InlineCode>;</li>
+        <li>Como configurar refresh token automático e storage customizado (<InlineCode>ITokenStorage</InlineCode>);</li>
+        <li>Como ativar headers opt-in de dispositivo e versão da biblioteca;</li>
+        <li>Como cachear respostas JSON na aba com invalidação automática em mutações;</li>
         <li>Como tratar <InlineCode>401</InlineCode>, timeouts e <InlineCode>ApiError</InlineCode>.</li>
       </ul>
 
       <HeadingAnchor id="antes-de-comecar">Antes de começar</HeadingAnchor>
       <p>
         Você precisa de TypeScript (ou JavaScript moderno) e de um runtime com{" "}
-        <InlineCode>fetch</InlineCode> — browsers atuais ou Node 18+. O token de
-        autenticação vive em <InlineCode>localStorage</InlineCode> e o cache, quando
-        ligado, em <InlineCode>sessionStorage</InlineCode> — o fluxo autenticado e o
-        cache são pensados principalmente para o cliente.
+        <InlineCode>fetch</InlineCode> — browsers atuais ou Node 18+ (incluindo ESM nativo).
+        Por padrão, os tokens ficam em <InlineCode>localStorage</InlineCode> no browser e o
+        cache em <InlineCode>sessionStorage</InlineCode>, mas você pode fornecer um{" "}
+        <InlineCode>ITokenStorage</InlineCode> próprio para Node.js, SSR ou mobile.
       </p>
       <p>
         O pacote está publicado no{" "}
@@ -56,14 +57,17 @@ export function IntroductionPage() {
         <FeatureCard title="Início rápido" href="/getting-started">
           Configure o client, declare endpoints e faça o primeiro login.
         </FeatureCard>
+        <FeatureCard title="Interceptors" href="/interceptors">
+          Pipeline FIFO de request, response e error com enable, disable e eject.
+        </FeatureCard>
         <FeatureCard title="Autenticação" href="/authentication">
-          Salve, leia e limpe o Bearer token com os helpers oficiais.
+          Bearer token, refresh automático com fila única e ITokenStorage customizado.
         </FeatureCard>
         <FeatureCard title="Cache" href="/cache">
-          Respostas JSON no sessionStorage, com validade e limpeza por prefixo.
+          Respostas JSON no sessionStorage, com validade e invalidação em mutações.
         </FeatureCard>
-        <FeatureCard title="Versão 1.3.0" href="/changelog">
-          Breaking changes de credentials, tipagem estrita e hardening.
+        <FeatureCard title="Versão 1.4.2" href="/changelog">
+          Interceptors, refresh token automático, headers opt-in e compatibilidade Node.js.
         </FeatureCard>
         <FeatureCard title="API Reference" href="/api-reference">
           Superfície completa da classe, opções e utilitários.

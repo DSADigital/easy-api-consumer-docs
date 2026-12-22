@@ -25,6 +25,10 @@ export function RequestOptionsPage() {
         <OptionRow name="headers" type="Record<string, string>" defaultValue="{}">
           Headers extras mesclados depois dos padrões da biblioteca.
         </OptionRow>
+        <OptionRow name="params" type="Record<string, string | number | boolean | null | undefined>">
+          Parâmetros de query string anexados à URL (valores <InlineCode>null</InlineCode> ou{" "}
+          <InlineCode>undefined</InlineCode> são ignorados).
+        </OptionRow>
         <OptionRow name="signal" type="AbortSignal">
           Cancela a request junto com o timeout interno.
         </OptionRow>
@@ -57,6 +61,18 @@ export function RequestOptionsPage() {
           Adiciona o header <InlineCode>device-ip-address</InlineCode> com o IP
           público validado (IPv4 ou IPv6).
         </OptionRow>
+        <OptionRow name="includesDevicePlatform" type="boolean" defaultValue="false">
+          Opt-in: adiciona o header <InlineCode>device-platform</InlineCode> (
+          <InlineCode>Phone</InlineCode> | <InlineCode>Tablet</InlineCode> |{" "}
+          <InlineCode>Desktop</InlineCode>).
+        </OptionRow>
+        <OptionRow name="showEACVersion" type="boolean" defaultValue="false">
+          Opt-in: adiciona o header <InlineCode>eac-version</InlineCode> com a
+          versão da biblioteca.
+        </OptionRow>
+        <OptionRow name="ngrokSkipBrowserWarning" type="boolean" defaultValue="false">
+          Opt-in: adiciona o header <InlineCode>ngrok-skip-browser-warning: 1</InlineCode>.
+        </OptionRow>
         <OptionRow name="useCache" type="boolean" defaultValue="false">
           Grava a resposta JSON no <InlineCode>sessionStorage</InlineCode>. Não use
           com dados sensíveis.
@@ -64,6 +80,15 @@ export function RequestOptionsPage() {
         <OptionRow name="maxCacheAge" type="number" defaultValue="15000">
           Validade do cache em milissegundos quando{" "}
           <InlineCode>useCache</InlineCode> está ligado.
+        </OptionRow>
+        <OptionRow name="invalidateCacheOnMutation" type="boolean" defaultValue="true">
+          Invalida entradas de cache relacionadas após{" "}
+          <InlineCode>POST</InlineCode>, <InlineCode>PUT</InlineCode>,{" "}
+          <InlineCode>PATCH</InlineCode> e <InlineCode>DELETE</InlineCode>.
+        </OptionRow>
+        <OptionRow name="skipAuthRefresh" type="boolean" defaultValue="false">
+          Desabilita a tentativa automática de refresh token ao receber{" "}
+          <InlineCode>401</InlineCode>.
         </OptionRow>
         <OptionRow name="credentials" type="RequestCredentials" defaultValue='"same-origin"'>
           Política de cookies da <InlineCode>fetch</InlineCode>.{" "}

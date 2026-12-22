@@ -6,6 +6,7 @@ import { GettingStartedPage } from "@/pages/GettingStartedPage";
 import { ConfigurationPage } from "@/pages/ConfigurationPage";
 import { HttpClientPage } from "@/pages/HttpClientPage";
 import { RequestOptionsPage } from "@/pages/RequestOptionsPage";
+import { InterceptorsPage } from "@/pages/InterceptorsPage";
 import { CachePage } from "@/pages/CachePage";
 import { AuthenticationPage } from "@/pages/AuthenticationPage";
 import { AuthenticatedRequestsPage } from "@/pages/AuthenticatedRequestsPage";
@@ -28,6 +29,7 @@ const router = createBrowserRouter([
       { path: "configuration", element: <ConfigurationPage /> },
       { path: "http-client", element: <HttpClientPage /> },
       { path: "request-options", element: <RequestOptionsPage /> },
+      { path: "interceptors", element: <InterceptorsPage /> },
       { path: "cache", element: <CachePage /> },
       { path: "authentication", element: <AuthenticationPage /> },
       { path: "authenticated-requests", element: <AuthenticatedRequestsPage /> },

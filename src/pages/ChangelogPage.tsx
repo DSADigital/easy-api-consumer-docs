@@ -9,75 +9,114 @@ import { GITHUB_URL } from "@/lib/constants";
 export function ChangelogPage() {
   return (
     <DocArticle
-      title="Versão 1.3"
-      description="Cache em sessionStorage, credentials same-origin por padrão e tipagem estrita em IRequestOptions. Este guia cobre a migração a partir da 1.2.x."
+      title="Versão 1.4.2"
+      description="Interceptors de request/response/error, refresh token automático com fila única, headers opt-in e compatibilidade plena com Node.js ESM."
       toc={[
-        { id: "pilares", title: "O que mudou" },
-        { id: "breaking", title: "Breaking changes" },
-        { id: "seguranca", title: "Segurança" },
+        { id: "pilares", title: "O que mudou na 1.4.x" },
+        { id: "opt-in", title: "Headers opt-in (1.4.1+)" },
+        { id: "breaking", title: "Breaking changes e migração" },
+        { id: "seguranca", title: "Compatibilidade e segurança" },
       ]}
     >
-      <HeadingAnchor id="pilares">O que mudou</HeadingAnchor>
+      <HeadingAnchor id="pilares">O que mudou na 1.4.x</HeadingAnchor>
       <p>
-        A <InlineCode>1.3</InlineCode> tem dois eixos: cache opcional no{" "}
-        <InlineCode>sessionStorage</InlineCode> e um patch de segurança (cookies
-        cross-origin, Prototype Pollution, timeout no IP, retry só em métodos
-        idempotentes e tipos sem <InlineCode>any</InlineCode>).
+        A linha <InlineCode>1.4</InlineCode> evolui o cliente HTTP com quatro pilares:
       </p>
+      <ul className="list-disc space-y-2 pl-5">
+        <li>
+          <strong className="text-guide-text">Interceptors:</strong> canais{" "}
+          <InlineCode>request</InlineCode>, <InlineCode>response</InlineCode> e{" "}
+          <InlineCode>error</InlineCode> em ordem FIFO, com{" "}
+          <InlineCode>use</InlineCode>, <InlineCode>eject</InlineCode>/
+          <InlineCode>remove</InlineCode>, <InlineCode>enable</InlineCode>/
+          <InlineCode>disable</InlineCode> e <InlineCode>context.retry()</InlineCode>.
+        </li>
+        <li>
+          <strong className="text-guide-text">Refresh token automático:</strong>{" "}
+          detecção de <InlineCode>401</InlineCode> com fila única (
+          <InlineCode>refreshPromise</InlineCode>), reexecução das requests
+          pendentes e prevenção de loops infinitos.
+        </li>
+        <li>
+          <strong className="text-guide-text">Tokens desacoplados:</strong>{" "}
+          <InlineCode>TokenManager</InlineCode>, interface{" "}
+          <InlineCode>ITokenStorage</InlineCode> e helpers de refresh token (
+          <InlineCode>getRefreshToken</InlineCode>,{" "}
+          <InlineCode>setRefreshToken</InlineCode>,{" "}
+          <InlineCode>clearRefreshToken</InlineCode>).
+        </li>
+        <li>
+          <strong className="text-guide-text">Query params e cache inteligente:</strong>{" "}
+          suporte a <InlineCode>params</InlineCode> em{" "}
+          <InlineCode>IRequestOptions</InlineCode> e invalidação automática de
+          cache em mutações (<InlineCode>invalidateRelatedCache</InlineCode>).
+        </li>
+      </ul>
       <p>
         O changelog técnico da biblioteca está em{" "}
-        <ExternalLink href={`${GITHUB_URL}/blob/main/docs/updates/UPDATE_1_3.md`}>
-          UPDATE_1_3.md
+        <ExternalLink href={`${GITHUB_URL}/blob/main/docs/changelog/CHANGELOG_1_4.md`}>
+          CHANGELOG_1_4.md
+        </ExternalLink>{" "}
+        e as notas de atualização em{" "}
+        <ExternalLink href={`${GITHUB_URL}/blob/main/docs/versions/UPDATE_1_4.md`}>
+          UPDATE_1_4.md
         </ExternalLink>
         .
       </p>
 
-      <HeadingAnchor id="breaking">Breaking changes</HeadingAnchor>
+      <HeadingAnchor id="opt-in">Headers opt-in (1.4.1+)</HeadingAnchor>
       <p>
-        <strong className="text-guide-text">Cookies.</strong> Antes cada chamada
-        usava <InlineCode>credentials: &quot;include&quot;</InlineCode>. Agora o
-        padrão é <InlineCode>&quot;same-origin&quot;</InlineCode>. Se a API está em
-        outro domínio e você depende de cookies de sessão, passe{" "}
-        <InlineCode>include</InlineCode> na request:
+        Para evitar envio inesperado de headers e bloqueios de CORS em backends
+        restritos, <InlineCode>device-platform</InlineCode>,{" "}
+        <InlineCode>eac-version</InlineCode> e{" "}
+        <InlineCode>ngrok-skip-browser-warning</InlineCode> passaram a ser{" "}
+        <strong className="text-guide-text">opt-in</strong> via{" "}
+        <InlineCode>IRequestOptions</InlineCode>:
       </p>
       <CodeBlock
-        code={`const profile = await api.get("/profile", {
-  credentials: "include",
+        code={`await api.get("/metrics", {
+  includesDevicePlatform: true,
+  showEACVersion: true,
+  ngrokSkipBrowserWarning: true,
 });`}
       />
+
+      <HeadingAnchor id="breaking">Breaking changes e migração</HeadingAnchor>
       <p>
-        <strong className="text-guide-text">Tipagem.</strong> Os métodos{" "}
-        <InlineCode>api.get</InlineCode>, <InlineCode>post</InlineCode>,{" "}
-        <InlineCode>put</InlineCode>, <InlineCode>patch</InlineCode> e{" "}
-        <InlineCode>delete</InlineCode> aceitam só <InlineCode>IRequestOptions</InlineCode>.
-        Propriedades fora dessa interface viram erro de compilação.
+        <strong className="text-guide-text">Configuração obrigatória.</strong>{" "}
+        <InlineCode>IApiConfig.baseURL</InlineCode> é obrigatório na assinatura
+        de <InlineCode>createApi</InlineCode> e{" "}
+        <InlineCode>EasyAPIConsumer</InlineCode>.
+      </p>
+      <p>
+        <strong className="text-guide-text">Cookies (desde a 1.3.0).</strong> O
+        padrão continua <InlineCode>credentials: &quot;same-origin&quot;</InlineCode>.
+        Para APIs cross-origin com cookie de sessão, use{" "}
+        <InlineCode>credentials: &quot;include&quot;</InlineCode>.
       </p>
       <Callout tone="warn" title="Retry de barra">
-        A segunda tentativa em 404/405 agora roda só em <InlineCode>GET</InlineCode>,{" "}
-        <InlineCode>HEAD</InlineCode> e <InlineCode>OPTIONS</InlineCode>. Mutações
-        não são reexecutadas quando o path com barra falha.
+        A segunda tentativa em 404/405 roda apenas em métodos idempotentes (
+        <InlineCode>GET</InlineCode>, <InlineCode>HEAD</InlineCode> e{" "}
+        <InlineCode>OPTIONS</InlineCode>).
       </Callout>
 
-      <HeadingAnchor id="seguranca">Segurança</HeadingAnchor>
+      <HeadingAnchor id="seguranca">Compatibilidade e segurança</HeadingAnchor>
       <ul className="list-disc space-y-2 pl-5">
         <li>
-          <InlineCode>transformKeys</InlineCode> ignora{" "}
+          Guardas para <InlineCode>window</InlineCode>,{" "}
+          <InlineCode>localStorage</InlineCode>,{" "}
+          <InlineCode>sessionStorage</InlineCode>,{" "}
+          <InlineCode>navigator</InlineCode> e <InlineCode>CustomEvent</InlineCode>{" "}
+          garantem execução segura em Node.js ESM e SSR.
+        </li>
+        <li>
+          <InlineCode>transformKeys</InlineCode> filtra{" "}
           <InlineCode>__proto__</InlineCode>, <InlineCode>constructor</InlineCode> e{" "}
-          <InlineCode>prototype</InlineCode>.
+          <InlineCode>prototype</InlineCode> contra Prototype Pollution.
         </li>
         <li>
           O IP do dispositivo só entra no header se passar na validação de IPv4 ou
-          IPv6; a consulta ao ipify aborta em 5 segundos.
-        </li>
-        <li>
-          O timer de timeout é limpo no <InlineCode>finally</InlineCode> e o{" "}
-          <InlineCode>AbortSignal</InlineCode> externo usa{" "}
-          <InlineCode>{`{ once: true }`}</InlineCode>.
-        </li>
-        <li>
-          Tokens em <InlineCode>localStorage</InlineCode> continuam vulneráveis a
-          XSS; o JSDoc de <InlineCode>setAuthToken</InlineCode> recomenda cookies
-          HttpOnly no backend.
+          IPv6, com timeout de 5 segundos.
         </li>
       </ul>
     </DocArticle>

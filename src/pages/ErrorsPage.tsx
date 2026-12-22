@@ -30,11 +30,10 @@ try {
   }
 }`}
       />
-      <Callout tone="warn">
-        <InlineCode>ApiError</InlineCode> está definido em{" "}
-        <InlineCode>src/types/api.ts</InlineCode>. Se o seu bundler não reexportar
-        a classe no entrypoint, compare por <InlineCode>error.name === &quot;ApiError&quot;</InlineCode>{" "}
-        ou trate qualquer throw da camada HTTP.
+      <Callout tone="tip">
+        <InlineCode>ApiError</InlineCode> é exportado diretamente pelo entrypoint
+        do pacote (<InlineCode>easy-api-consumer</InlineCode>) e funciona junto
+        aos interceptors de erro em <InlineCode>easyApi.interceptors.error</InlineCode>.
       </Callout>
 
       <HeadingAnchor id="atalhos">Atalhos</HeadingAnchor>

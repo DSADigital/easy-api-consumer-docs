@@ -7,11 +7,13 @@ export function ApiReferencePage() {
   return (
     <DocArticle
       title="API Reference"
-      description="Mapa da classe EasyAPIConsumer e dos tipos públicos da 1.3.0."
+      description="Mapa da classe EasyAPIConsumer, interceptors, autenticação e tipos públicos da 1.4.2."
       toc={[
         { id: "classe", title: "EasyAPIConsumer" },
+        { id: "config", title: "IApiConfig e IAuthConfig" },
         { id: "iapi", title: "IApi" },
         { id: "options", title: "IRequestOptions" },
+        { id: "interceptors", title: "Interceptors" },
         { id: "cache-entry", title: "ICacheEntry" },
         { id: "exports", title: "Exports" },
       ]}
@@ -22,11 +24,17 @@ export function ApiReferencePage() {
         code={`class EasyAPIConsumer {
   api: IApi;
   noAuth: { auth: false };
+  readonly version: string;
+  readonly interceptors: InterceptorRegistry;
+  readonly authManager: TokenManager;
   request: typeof request;
   token: {
     getAuthToken(): string | null;
     setAuthToken(token: string): void;
     clearAuthToken(): void;
+    getRefreshToken(): string | null;
+    setRefreshToken(token: string): void;
+    clearRefreshToken(): void;
   };
   functions: {
     snakeToCamel(value: string): string;
@@ -38,19 +46,56 @@ export function ApiReferencePage() {
   utils: {
     getDeviceType(): DeviceType;
     getDeviceIpAddress(): Promise<string>;
+    getDevicePlatform(): DevicePlatform;
   };
   cache: {
     clearAll(): void;
+    invalidateRelated(url: string): void;
   };
 
-  constructor(config: { baseURL: string });
+  constructor(config: IApiConfig);
+}`}
+      />
+
+      <HeadingAnchor id="config">IApiConfig e IAuthConfig</HeadingAnchor>
+      <CodeBlock
+        filename="IApiConfig.ts / IAuthConfig.ts"
+        code={`interface IApiConfig {
+  baseURL: string;
+  auth?: IAuthConfig;
+  headers?: Record<string, string>;
+  timeout?: number;
+  credentials?: RequestCredentials;
+}
+
+interface ITokenPair {
+  accessToken: string;
+  refreshToken?: string;
+}
+
+interface ITokenStorage {
+  getAccessToken: () => string | null | Promise<string | null>;
+  setAccessToken: (token: string) => void | Promise<void>;
+  getRefreshToken?: () => string | null | Promise<string | null>;
+  setRefreshToken?: (token: string) => void | Promise<void>;
+  clearTokens: () => void | Promise<void>;
+}
+
+interface IAuthConfig {
+  tokenStorage?: ITokenStorage;
+  refreshEndpoint?: string;
+  refreshMethod?: string;
+  onRefreshToken?: (refreshToken: string) => Promise<ITokenPair | string>;
+  extractTokens?: (responseData: unknown) => ITokenPair;
+  onAuthFailure?: (error: unknown) => void | Promise<void>;
+  autoRefresh?: boolean;
 }`}
       />
 
       <HeadingAnchor id="iapi">IApi</HeadingAnchor>
       <p>
-        Os métodos aceitam <InlineCode>options?: IRequestOptions</InlineCode>. Na
-        1.3.0 o parâmetro deixou de ser <InlineCode>any</InlineCode>.
+        Os métodos aceitam <InlineCode>options?: IRequestOptions</InlineCode> com
+        tipagem estrita.
       </p>
       <CodeBlock
         code={`interface IApi {
@@ -68,6 +113,7 @@ export function ApiReferencePage() {
         code={`interface IRequestOptions {
   body?: unknown;
   headers?: Record<string, string>;
+  params?: Record<string, string | number | boolean | null | undefined>;
   signal?: AbortSignal;
   timeout?: number;
   auth?: boolean;
@@ -77,9 +123,41 @@ export function ApiReferencePage() {
   skipSlashRetry?: boolean;
   includesDeviceType?: boolean;
   includesDeviceIpAddress?: boolean;
+  includesDevicePlatform?: boolean;
+  showEACVersion?: boolean;
+  ngrokSkipBrowserWarning?: boolean;
   useCache?: boolean;
   maxCacheAge?: number;
+  invalidateCacheOnMutation?: boolean;
+  skipAuthRefresh?: boolean;
   credentials?: RequestCredentials;
+  interceptors?: InterceptorRegistry;
+  authManager?: TokenManager;
+}`}
+      />
+
+      <HeadingAnchor id="interceptors">Interceptors</HeadingAnchor>
+      <CodeBlock
+        filename="IInterceptor.ts"
+        code={`interface IRequestConfig extends IRequestOptions {
+  method: string;
+  url: string;
+  headers: Record<string, string>;
+  params?: Record<string, string | number | boolean | null | undefined>;
+}
+
+interface IResponseContext {
+  response: Response;
+  config: IRequestConfig;
+  status: number;
+  headers: Headers;
+}
+
+interface IErrorContext {
+  config: IRequestConfig;
+  response?: Response;
+  status?: number;
+  retry: () => Promise<unknown>;
 }`}
       />
 
@@ -94,12 +172,16 @@ export function ApiReferencePage() {
 
       <HeadingAnchor id="exports">Exports</HeadingAnchor>
       <p>
-        Além da classe, o pacote declara <InlineCode>createApi</InlineCode>,{" "}
-        <InlineCode>request</InlineCode>, os helpers de token, as funções de
-        transformação e <InlineCode>clearAllCacheEntries</InlineCode> no{" "}
-        <InlineCode>index.d.ts</InlineCode>. O caminho mais estável para aplicação
-        é instanciar <InlineCode>EasyAPIConsumer</InlineCode> e usar{" "}
-        <InlineCode>easyApi.cache.clearAll()</InlineCode>.
+        Além da classe <InlineCode>EasyAPIConsumer</InlineCode>, o pacote exporta{" "}
+        <InlineCode>createApi</InlineCode>, <InlineCode>request</InlineCode>,{" "}
+        <InlineCode>noAuth</InlineCode>, <InlineCode>ApiError</InlineCode>,{" "}
+        <InlineCode>EAC_VERSION</InlineCode>, <InlineCode>TokenManager</InlineCode>,{" "}
+        <InlineCode>InterceptorManager</InlineCode>,{" "}
+        <InlineCode>InterceptorRegistry</InlineCode>,{" "}
+        <InlineCode>createInterceptors</InlineCode>, os helpers de token (incluindo
+        refresh), as funções de transformação, os utilitários de dispositivo e{" "}
+        <InlineCode>clearAllCacheEntries</InlineCode> /{" "}
+        <InlineCode>invalidateRelatedCache</InlineCode>.
       </p>
     </DocArticle>
   );

@@ -22,7 +22,7 @@ export function HttpClientPage() {
       </p>
       <CodeBlock
         filename="uso.ts"
-        code={`await api.get("/users");
+        code={`await api.get("/users", { params: { page: 1, limit: 20 } });
 await api.post("/users", { name: "Ada" });
 await api.put("/users/1", { name: "Grace" });
 await api.patch("/users/1", { name: "Linus" });

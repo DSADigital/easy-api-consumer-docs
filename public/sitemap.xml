@@ -32,6 +32,11 @@
         <priority>0.7</priority>
     </url>
     <url>
+        <loc>https://eac.ylorde.com.br/interceptors</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>https://eac.ylorde.com.br/cache</loc>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
