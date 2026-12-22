@@ -8,16 +8,18 @@ export function DevicePage() {
   return (
     <DocArticle
       title="Dispositivo"
-      description="Dois utilitários opcionais enriquecem a request com o tipo de cliente e o IP público."
+      description="Utilitários opt-in enriquecem a request com tipo de sistema, plataforma e IP público."
       toc={[
         { id: "tipo", title: "Device type" },
+        { id: "plataforma", title: "Device platform" },
         { id: "ip", title: "IP address" },
       ]}
     >
       <HeadingAnchor id="tipo">Device type</HeadingAnchor>
       <p>
         <InlineCode>getDeviceType()</InlineCode> lê <InlineCode>navigator.userAgent</InlineCode>{" "}
-        e devolve um de:
+        e devolve um de (em ambientes sem <InlineCode>navigator</InlineCode>, retorna{" "}
+        <InlineCode>&quot;unknown&quot;</InlineCode>):
       </p>
       <CodeBlock
         code={`export type DeviceType =
@@ -31,6 +33,23 @@ export function DevicePage() {
       <p>
         Com <InlineCode>includesDeviceType: true</InlineCode>, o valor vai no header{" "}
         <InlineCode>device-type</InlineCode>.
+      </p>
+
+      <HeadingAnchor id="plataforma">Device platform</HeadingAnchor>
+      <p>
+        <InlineCode>getDevicePlatform()</InlineCode> classifica o dispositivo em{" "}
+        <InlineCode>Phone</InlineCode>, <InlineCode>Tablet</InlineCode> ou{" "}
+        <InlineCode>Desktop</InlineCode> (padrão <InlineCode>Desktop</InlineCode>{" "}
+        em SSR/Node.js):
+      </p>
+      <CodeBlock
+        code={`export type DevicePlatform = "Phone" | "Tablet" | "Desktop";`}
+      />
+      <p>
+        A partir da 1.4.1, o header <InlineCode>device-platform</InlineCode> é{" "}
+        <strong className="text-guide-text">opt-in</strong>: ative passando{" "}
+        <InlineCode>includesDevicePlatform: true</InlineCode> nas opções da
+        request.
       </p>
 
       <HeadingAnchor id="ip">IP address</HeadingAnchor>

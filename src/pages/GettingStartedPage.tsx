@@ -45,20 +45,40 @@ export interface IRegisterBody {
 
 const easyApi = new EasyAPIConsumer({
   baseURL: "https://api.site.com",
+  timeout: 15_000,
+  auth: {
+    refreshEndpoint: "/auth/refresh",
+    onAuthFailure: () => {
+      window.location.href = "/login";
+    },
+  },
 });
 
-const { api, noAuth, utils, token } = easyApi;
-const { getDeviceType, getDeviceIpAddress } = utils;
-const { getAuthToken, setAuthToken, clearAuthToken } = token;
+const { api, noAuth, utils, token, interceptors, cache } = easyApi;
+const { getDeviceType, getDeviceIpAddress, getDevicePlatform } = utils;
+const {
+  getAuthToken,
+  setAuthToken,
+  clearAuthToken,
+  getRefreshToken,
+  setRefreshToken,
+  clearRefreshToken,
+} = token;
 
 export {
   api,
   noAuth,
+  interceptors,
+  cache,
   getAuthToken,
   setAuthToken,
   clearAuthToken,
+  getRefreshToken,
+  setRefreshToken,
+  clearRefreshToken,
   getDeviceType,
   getDeviceIpAddress,
+  getDevicePlatform,
 };`}
       />
       <Callout>
@@ -111,10 +131,10 @@ const login = async () => {
       <p>
         Esse recorte mantém a camada HTTP isolada da UI. Quando a API crescer, você
         só adiciona outro objeto — <InlineCode>usersApi</InlineCode>,{" "}
-        <InlineCode>ordersApi</InlineCode> — reusando o mesmo client. Na 1.3.0, GET
-        de catálogo pode usar <InlineCode>useCache</InlineCode>; APIs em outro
-        domínio que dependem de cookie precisam de{" "}
-        <InlineCode>credentials: &quot;include&quot;</InlineCode>.
+        <InlineCode>ordersApi</InlineCode> — reusando o mesmo client. GET de catálogo
+        pode usar <InlineCode>useCache</InlineCode> (e mutações invalidam o cache
+        relacionado automaticamente); APIs em outro domínio que dependem de cookie
+        precisam de <InlineCode>credentials: &quot;include&quot;</InlineCode>.
       </p>
     </DocArticle>
   );

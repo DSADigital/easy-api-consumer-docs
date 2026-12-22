@@ -15,7 +15,7 @@ export function SearchTrigger({ onOpen }: SearchTriggerProps) {
       <Search className="size-3.5" />
       <span className="flex-1 text-left">Search</span>
       <span className="hidden items-center gap-1 sm:flex">
-        <Kbd>⌘</Kbd>
+        {window.navigator.platform.includes("Mac") ? <Kbd>⌘</Kbd> : <Kbd>Ctrl</Kbd>}
         <Kbd>K</Kbd>
       </span>
     </button>

@@ -8,10 +8,11 @@ export function AuthenticatedRequestsPage() {
   return (
     <DocArticle
       title="Requests autenticadas"
-      description="Por padrão auth é true. Login e registro devem desligar o Bearer. 401 limpa o token e avisa a UI."
+      description="Por padrão auth é true. Configure refresh token automático com fila única para 401 ou desligue o Bearer com noAuth."
       toc={[
         { id: "ligar-desligar", title: "Ligar e desligar" },
         { id: "noauth", title: "noAuth" },
+        { id: "refresh-token", title: "Refresh token automático" },
         { id: "unauthorized", title: "Evento 401" },
         { id: "cookies", title: "Cookies" },
       ]}
@@ -30,10 +31,57 @@ api.post("/auth/login", body, { auth: false });`}
         code={`api.post("/public/status", undefined, easyApi.noAuth);`}
       />
 
+      <HeadingAnchor id="refresh-token">Refresh token automático</HeadingAnchor>
+      <p>
+        Ao configurar <InlineCode>auth.refreshEndpoint</InlineCode> ou{" "}
+        <InlineCode>auth.onRefreshToken</InlineCode> no{" "}
+        <InlineCode>EasyAPIConsumer</InlineCode>, respostas{" "}
+        <InlineCode>401 Unauthorized</InlineCode> disparam a renovação automática
+        do <InlineCode>access_token</InlineCode>:
+      </p>
+      <ul className="list-disc space-y-2 pl-5">
+        <li>
+          <strong className="text-guide-text">Fila única de concorrência:</strong>{" "}
+          se várias requests falharem com <InlineCode>401</InlineCode> ao mesmo
+          tempo, apenas <strong className="text-guide-text">uma</strong> chamada
+          de refresh é feita (<InlineCode>refreshPromise</InlineCode>); todas as
+          pendentes aguardam e são reexecutadas com o novo token.
+        </li>
+        <li>
+          <strong className="text-guide-text">Prevenção de loops:</strong> o
+          endpoint de refresh não intercepta a si mesmo, e requests já
+          reexecutadas ou marcadas com <InlineCode>skipAuthRefresh: true</InlineCode>{" "}
+          não iniciam novo ciclo de refresh.
+        </li>
+        <li>
+          <strong className="text-guide-text">Falha na renovação:</strong> se o
+          refresh falhar, os tokens são limpos,{" "}
+          <InlineCode>onAuthFailure(error)</InlineCode> é chamado e o evento{" "}
+          <InlineCode>auth:unauthorized</InlineCode> é disparado no browser.
+        </li>
+      </ul>
+      <CodeBlock
+        filename="refresh.ts"
+        code={`const easyApi = new EasyAPIConsumer({
+  baseURL: "https://api.site.com",
+  auth: {
+    refreshEndpoint: "/auth/refresh",
+    refreshMethod: "POST", // padrão
+    extractTokens: (data: any) => ({
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token,
+    }),
+    onAuthFailure: () => {
+      window.location.assign("/login");
+    },
+  },
+});`}
+      />
+
       <HeadingAnchor id="unauthorized">Evento 401</HeadingAnchor>
       <p>
-        Se a resposta for 401, a autenticação estiver ligada e{" "}
-        <InlineCode>silent401</InlineCode> for falso, o client:
+        Se a resposta for 401, a autenticação estiver ligada, não houver refresh
+        bem-sucedido e <InlineCode>silent401</InlineCode> for falso, o client:
       </p>
       <ul className="list-disc space-y-2 pl-5">
         <li>remove o token do storage;</li>
